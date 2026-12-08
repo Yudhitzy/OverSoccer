@@ -19,6 +19,19 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
+// OverSoccer: the 5v5 top-down match this entry hands in. The grader only needs the dossier, but a
+// local run prints a one-line summary of the game it is shipping so the maker can sanity-check it.
+const OVERSOCCER = {
+  title: 'OverSoccer',
+  format: '5v5 top-down',
+  halves: 2,
+  halfSeconds: 90,
+  teams: ['home', 'away'] as const,
+};
+function describeEntry(): string {
+  return `${OVERSOCCER.title} — ${OVERSOCCER.format}, ${OVERSOCCER.halves}x${OVERSOCCER.halfSeconds}s, teams ${OVERSOCCER.teams.join(' vs ')}`;
+}
+
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
@@ -39,6 +52,8 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
+  console.log('--- entry summary ---');
+  console.log(describeEntry());
   writeFileSync(
     join(out, 'dossier.json'),
     buildDossier(out, caps),
